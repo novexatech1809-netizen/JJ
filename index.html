@@ -795,10 +795,53 @@ h1,h2,h3,h4{font-family:var(--serif);font-weight:500}
   background:var(--bg);
   border:1px solid var(--line);
   border-radius:6px;
+  margin-bottom: 24px;
 }
 .modal-price .now{
   font-size:22px;font-weight:600;color:var(--navy);
   letter-spacing:-.005em;
+}
+
+/* COLOR SELECTOR (NEW) */
+.pd-color-section {
+  margin-top: 10px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.pd-section-title {
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 600;
+  margin: 0 0 12px;
+  color: var(--navy);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.pd-colors {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+.color-swatch {
+  padding: 10px 18px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+  font-size: 13px;
+  font-family: var(--sans);
+  color: var(--navy);
+  transition: all 0.2s ease;
+}
+.color-swatch:hover { border-color: var(--cyan-soft); }
+.color-swatch.is-active {
+  border-color: var(--navy);
+  box-shadow: 0 0 0 1px var(--navy);
+  font-weight: 600;
+}
+.color-swatch.is-active::before {
+  content: '✓ ';
 }
 
 /* FOOTER */
@@ -1665,6 +1708,7 @@ html{scrollbar-width:thin;scrollbar-color:var(--cyan) var(--bg)}
           <li><a href="#catalogue" data-jump-cat="rings">Rings</a></li>
           <li><a href="#catalogue" data-jump-cat="necklaces">Necklaces</a></li>
           <li><a href="#catalogue" data-jump-cat="sahara">Sahara</a></li>
+          <li><a href="#catalogue" data-jump-cat="matha-patti">Matha Patti</a></li>
           <li><a href="#catalogue" data-jump-cat="bridal-jewelry">Bridal &amp; Occasion</a></li>
           <li><a href="#catalogue" data-jump-cat="all">All Pieces</a></li>
         </ul>
@@ -1733,7 +1777,7 @@ html{scrollbar-width:thin;scrollbar-color:var(--cyan) var(--bg)}
   </span>
 </a>
 
-<!-- PRODUCT DETAIL MODAL -->
+<!-- PRODUCT DETAIL MODAL (UPDATED WITH COLORS ONLY) -->
 <div class="modal" id="productModal" role="dialog" aria-modal="true" aria-labelledby="pdName" aria-hidden="true">
   <div class="modal-backdrop" data-close-modal></div>
 
@@ -1760,6 +1804,12 @@ html{scrollbar-width:thin;scrollbar-color:var(--cyan) var(--bg)}
       </div>
       <h2 class="modal-name" id="pdName"></h2>
       <div class="modal-price" id="pdPrice"></div>
+      
+      <div id="pdColorSection" class="pd-color-section">
+        <h3 class="pd-section-title">Select Color</h3>
+        <div class="pd-colors" id="pdColors"></div>
+      </div>
+
     </div>
   </div>
 </div>
@@ -1855,22 +1905,12 @@ html{scrollbar-width:thin;scrollbar-color:var(--cyan) var(--bg)}
   'use strict';
 
   /* ============================================================
-     WHATSAPP CONFIG — international format, no + / spaces / dashes
+     WHATSAPP CONFIG
      ============================================================ */
   var WHATSAPP_NUMBER = '923323586411';
 
   /* ============================================================
      IMAGE HELPERS
-     ────────────────────────────────────────────────────────────
-     Each entry in `images` can be:
-       (A) a plain STRING: 'Images/Earings/1.jpg'
-       (B) an OBJECT with its own title:
-           { src: 'Images/Earings/2.jpg', name: 'Gold — Side View' }
-
-     Shortcut helper: iv(src, name)
-
-     Supported image formats:
-       .jpg  .jpeg  .png  .webp  .avif  .gif  .svg
      ============================================================ */
 
   function iv(src, name) {
@@ -1909,7 +1949,6 @@ html{scrollbar-width:thin;scrollbar-color:var(--cyan) var(--bg)}
     return product ? product.name : '';
   }
 
-  /* Safe image loader — shows branded placeholder on failure */
   function ensureImageFallback(imgEl, src, label) {
     var fallback = ph(label || 'Image');
 
@@ -1927,20 +1966,7 @@ html{scrollbar-width:thin;scrollbar-color:var(--cyan) var(--bg)}
   }
 
   /* ============================================================
-     PRODUCTS — EDIT BELOW
-     ────────────────────────────────────────────────────────────
-     Fields per product:
-       id        → unique slug
-       name      → product name (shown everywhere)
-       itemCode  → SKU code
-       category  → bangles | jewelry-sets | earrings | rings |
-                   necklaces | bridal-jewelry | sahara
-       price     → price in PKR (number only)
-       images    → array of strings or { src, name } objects
-       badge     → 'Bestseller' | 'New' | 'Bridal' | 'Set' | ''
-       available → true / false
-
-     NOTE: `originalPrice` and `description` are no longer used.
+     PRODUCTS
      ============================================================ */
   var PRODUCTS = [
 
@@ -1950,6 +1976,7 @@ html{scrollbar-width:thin;scrollbar-color:var(--cyan) var(--bg)}
       itemCode: 'BB-BG-001',
       category: 'earrings',
       price: 550,
+      colors: ['Golden + LC', 'Golden + Mint Pink', 'Silver + Mint Pink'],
 
       images: [
         iv('Images/Earings/1.jpg', 'Traditional Gold-Tone Bangles'),
@@ -1967,6 +1994,7 @@ html{scrollbar-width:thin;scrollbar-color:var(--cyan) var(--bg)}
       itemCode: 'BB-BG-002',
       category: 'earrings',
       price: 500,
+      colors: ['Golden + LC', 'Golden + Mint Pink', 'Silver + Mint Pink'],
 
       images: [
         iv('Images/Earings/4.jpg', 'Traditional Gold-Tone Earrings'),
@@ -1984,6 +2012,7 @@ html{scrollbar-width:thin;scrollbar-color:var(--cyan) var(--bg)}
       itemCode: 'BB-BG-003',
       category: 'earrings',
       price: 390,
+      colors: ['Golden + LC', 'Golden + Mint Pink', 'Silver + Mint Pink'],
 
       images: [
         iv('Images/Earings/7.jpg', 'Traditional Gold-Tone Earrings'),
@@ -2097,7 +2126,7 @@ html{scrollbar-width:thin;scrollbar-color:var(--cyan) var(--bg)}
       available: true
     },
 
- {
+     {
       id: 'bb-sa-010',
       name: 'Three Line Jhumki Sahara',
       itemCode: 'BB-SA-010',
@@ -2199,32 +2228,22 @@ html{scrollbar-width:thin;scrollbar-color:var(--cyan) var(--bg)}
       available: true
     },
 
-    /* ────────────────────────────────────────────────
-       TEMPLATE — ADD NEW PRODUCT HERE
-       ────────────────────────────────────────────────
-       Copy the block below and paste it ABOVE this comment.
-       Make sure the previous product's `}` ends with a comma.
-
-    ,
     {
-      id: 'bb-xx-009',
-      name: 'Your New Product Name',
-      itemCode: 'BB-XX-009',
-      category: 'earrings',
-      price: 15000,
+      id: 'bb-pa-016',
+      name: 'Premium Indian kudan sheesh matha patti ',
+      itemCode: 'BB-PA-016',
+      category: 'matha-patti',
+      price: 750,
+
       images: [
-        iv('images/your-photo-1.jpg', 'Your New Product Name'),
-        iv('images/your-photo-2.jpg', 'Your New Product Name — Side View'),
-        iv('images/your-photo-3.webp', 'Your New Product Name — Detail')
+        iv('Images/matha_patti/1.png', 'Premium Indian kudan sheesh matha patti — Gold'),
+        iv('Images/matha_patti/2.png', 'Premium Indian kudan sheesh matha patti — Mehndi'),
+        iv('Images/matha_patti/3.png', 'Premium Indian kudan sheesh matha patti — Silver')
       ],
-      badge: 'New',
+
+      badge: 'Bestseller',
       available: true
     }
-
-       Valid categories: bangles | jewelry-sets | earrings |
-                         rings | necklaces | bridal-jewelry | sahara
-       Image types:      .jpg .jpeg .png .webp .avif .gif .svg
-       ──────────────────────────────────────────────── */
 
   ];
 
@@ -2238,6 +2257,7 @@ html{scrollbar-width:thin;scrollbar-color:var(--cyan) var(--bg)}
     'earrings': 'Earrings',
     'rings': 'Rings',
     'sahara': 'Sahara',
+    'matha-patti': 'Matha Patti',
     'necklaces': 'Necklaces',
     'bridal-jewelry': 'Bridal Jewelry'
   };
@@ -2294,7 +2314,7 @@ html{scrollbar-width:thin;scrollbar-color:var(--cyan) var(--bg)}
      ============================================================ */
   function renderChips() {
     var wrap = $('#filterChips');
-    var categories = ['all', 'bangles', 'jewelry-sets', 'earrings', 'rings', 'necklaces', 'bridal-jewelry', 'sahara'];
+    var categories = ['all', 'bangles', 'jewelry-sets', 'earrings', 'rings', 'necklaces', 'bridal-jewelry', 'sahara', 'matha-patti'];
 
     wrap.innerHTML = categories.map(function (key) {
       var active = state.category === key ? ' is-active' : '';
@@ -2334,7 +2354,7 @@ html{scrollbar-width:thin;scrollbar-color:var(--cyan) var(--bg)}
   }
 
   /* ============================================================
-     RENDER: PRODUCT CARD — just name + price now
+     RENDER: PRODUCT CARD
      ============================================================ */
   function cardHTML(p) {
     var badge = p.badge
@@ -2397,7 +2417,7 @@ html{scrollbar-width:thin;scrollbar-color:var(--cyan) var(--bg)}
   }
 
   /* ============================================================
-     PRODUCT MODAL — click thumbnails to switch photo + details
+     PRODUCT MODAL
      ============================================================ */
   var modal = $('#productModal');
   var lastFocus = null;
@@ -2419,14 +2439,33 @@ html{scrollbar-width:thin;scrollbar-color:var(--cyan) var(--bg)}
     var counterTotal = $('#pdCounterTotal');
     var thumbsWrap = $('#pdThumbs');
 
-    /* Meta: category + item code */
+    /* Meta */
     $('#pdCategory').textContent = CATEGORY_LABELS[p.category];
     $('#pdCode').textContent = p.itemCode;
-
-    /* Price — just the current price now */
     $('#pdPrice').innerHTML = '<span class="now">' + money(p.price) + '</span>';
-
     counterTotal.textContent = total;
+
+    /* Render Colors */
+    var colorsWrap = $('#pdColors');
+    var colorSection = $('#pdColorSection');
+    colorsWrap.innerHTML = '';
+    
+    if (p.colors && p.colors.length > 0) {
+      colorSection.style.display = 'block';
+      p.colors.forEach(function(color, index) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'color-swatch' + (index === 0 ? ' is-active' : '');
+        btn.textContent = color;
+        btn.addEventListener('click', function() {
+          $$('.color-swatch', colorsWrap).forEach(function(el) { el.classList.remove('is-active'); });
+          btn.classList.add('is-active');
+        });
+        colorsWrap.appendChild(btn);
+      });
+    } else {
+      colorSection.style.display = 'none';
+    }
 
     function showImage(index) {
       if (index < 0) index = total - 1;
@@ -2463,7 +2502,6 @@ html{scrollbar-width:thin;scrollbar-color:var(--cyan) var(--bg)}
       });
     }
 
-    /* Build thumbnails — these are the only navigation */
     thumbsWrap.innerHTML = '';
     images.forEach(function (imgEntry, i) {
       var b = document.createElement('button');
@@ -2487,7 +2525,6 @@ html{scrollbar-width:thin;scrollbar-color:var(--cyan) var(--bg)}
       thumbsWrap.appendChild(b);
     });
 
-    /* First image active */
     ensureImageFallback(mainImg, imgSrc(images[0]), p.itemCode);
     var firstTitle = imgName(images[0], p);
     mainImg.alt = firstTitle;
