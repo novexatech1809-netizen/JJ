@@ -579,10 +579,8 @@ h1,h2,h3,h4{font-family:var(--serif);font-weight:500}
 
 .card-media{position:relative;aspect-ratio:1/1.15;overflow:hidden;background:var(--bg)}
 .card-media img{
-  width:100%;height:100%;object-fit:cover;
-  transition:transform .6s ease;
+  width:100%;height:100%;object-fit:contain;
 }
-.product-card:hover .card-media img{transform:scale(1.045)}
 
 .card-badge{
   position:absolute;top:12px;left:12px;
@@ -685,7 +683,7 @@ h1,h2,h3,h4{font-family:var(--serif);font-weight:500}
   background:linear-gradient(160deg,#F4FBFD 0%,#E8F2F7 100%);
 }
 .pd-image{
-  width:100%;height:100%;object-fit:cover;display:block;
+  width:100%;height:100%;object-fit:contain;display:block;
   opacity:1;transform:scale(1);
   transition:opacity .35s ease, transform .8s cubic-bezier(.4,0,.2,1);
 }
@@ -1299,7 +1297,6 @@ html{scrollbar-width:thin;scrollbar-color:var(--cyan) var(--bg)}
   opacity:0;transition:opacity .4s ease;
 }
 .product-card:hover .card-media::after{opacity:1}
-.product-card:hover .card-media img{transform:scale(1.08)}
 
 .card-badge{
   top:14px;left:14px;padding:6px 12px;border-radius:999px;
@@ -1399,6 +1396,7 @@ html{scrollbar-width:thin;scrollbar-color:var(--cyan) var(--bg)}
   .product-grid{gap:14px}
   .product-card{border-radius:16px}
   .card-media{margin:6px 6px 0;border-radius:12px}
+  .product-card:hover .card-media::after{opacity:0}
   .card-name{font-size:17px}
   .card-price{font-size:18px}
   .modal-panel{border-radius:18px}
