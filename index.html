@@ -688,6 +688,32 @@ h1,h2,h3,h4{font-family:var(--serif);font-weight:500}
   transition:opacity .35s ease, transform .8s cubic-bezier(.4,0,.2,1);
 }
 .pd-image.is-switching{opacity:0;transform:scale(1.04);}
+.pd-image-expand{
+  position:absolute;inset:0;z-index:1;
+  display:block;width:100%;height:100%;
+  padding:0;border:0;background:transparent;
+  cursor:zoom-in;
+}
+
+.image-lightbox{
+  position:fixed;inset:0;z-index:700;
+  display:none;place-items:center;padding:24px;
+  background:rgba(5,10,16,.96);
+}
+.image-lightbox.is-open{display:grid}
+.image-lightbox-backdrop{position:absolute;inset:0}
+.image-lightbox-image{
+  position:relative;z-index:1;
+  display:block;width:auto;height:auto;
+  max-width:100%;max-height:100%;
+  object-fit:contain;
+}
+.image-lightbox-close{
+  position:absolute;top:18px;right:18px;z-index:2;
+  width:44px;height:44px;border:1px solid rgba(255,255,255,.55);
+  border-radius:50%;background:rgba(255,255,255,.12);
+  color:#fff;font-size:28px;line-height:1;cursor:pointer;
+}
 
 .pd-counter{
   position:absolute;top:18px;right:18px;z-index:3;
@@ -1403,6 +1429,8 @@ html{scrollbar-width:thin;scrollbar-color:var(--cyan) var(--bg)}
   .modal-content{padding:24px 22px 30px}
   .modal-name{font-size:25px}
   .modal-price .now{font-size:21px}
+  .image-lightbox{padding:10px}
+  .image-lightbox-close{top:12px;right:12px}
 }
 
 @media (prefers-reduced-motion:reduce){
@@ -1783,7 +1811,9 @@ html{scrollbar-width:thin;scrollbar-color:var(--cyan) var(--bg)}
   <div class="modal-panel" role="document">
     <div class="pd-gallery">
       <div class="pd-image-stage">
-        <img id="pdImage" class="pd-image" src="" alt="" width="900" height="990" decoding="async" />
+        <button type="button" class="pd-image-expand" id="pdImageExpand" aria-label="Open product image full screen">
+          <img id="pdImage" class="pd-image" src="" alt="" width="900" height="990" decoding="async" />
+        </button>
 
         <span class="pd-counter" id="pdCounter">
           <span class="pd-counter-current" id="pdCounterCurrent">1</span>
@@ -1811,6 +1841,12 @@ html{scrollbar-width:thin;scrollbar-color:var(--cyan) var(--bg)}
 
     </div>
   </div>
+</div>
+
+<div class="image-lightbox" id="imageLightbox" role="dialog" aria-modal="true" aria-label="Full-size product image" aria-hidden="true">
+  <div class="image-lightbox-backdrop" data-close-full-image></div>
+  <img class="image-lightbox-image" id="imageLightboxImage" src="" alt="" />
+  <button type="button" class="image-lightbox-close" data-close-full-image aria-label="Close full-screen image">&times;</button>
 </div>
 
 <!-- ============================================================
@@ -2439,6 +2475,32 @@ html{scrollbar-width:thin;scrollbar-color:var(--cyan) var(--bg)}
   var modal = $('#productModal');
   var lastFocus = null;
   var gallery = null;
+  var imageLightbox = $('#imageLightbox');
+  var imageLightboxImage = $('#imageLightboxImage');
+  var imageExpandButton = $('#pdImageExpand');
+  var imageLightboxReturnFocus = null;
+
+  function openImageLightbox() {
+    var mainImg = $('#pdImage');
+    imageLightboxImage.src = mainImg.currentSrc || mainImg.src;
+    imageLightboxImage.alt = mainImg.alt;
+    imageLightboxReturnFocus = document.activeElement;
+    imageLightbox.classList.add('is-open');
+    imageLightbox.setAttribute('aria-hidden', 'false');
+    modal.setAttribute('aria-hidden', 'true');
+    imageLightbox.querySelector('.image-lightbox-close').focus();
+  }
+
+  function closeImageLightbox() {
+    if (!imageLightbox.classList.contains('is-open')) return;
+    imageLightbox.classList.remove('is-open');
+    imageLightbox.setAttribute('aria-hidden', 'true');
+    modal.setAttribute('aria-hidden', 'false');
+    imageLightboxImage.removeAttribute('src');
+    if (imageLightboxReturnFocus && typeof imageLightboxReturnFocus.focus === 'function') {
+      imageLightboxReturnFocus.focus();
+    }
+  }
 
   function openProduct(id) {
     var p = PRODUCTS.find(function (x) { return x.id === id; });
@@ -2610,6 +2672,16 @@ html{scrollbar-width:thin;scrollbar-color:var(--cyan) var(--bg)}
     }
   });
 
+  imageExpandButton.addEventListener('click', openImageLightbox);
+  $$('[data-close-full-image]', imageLightbox).forEach(function (el) {
+    el.addEventListener('click', closeImageLightbox);
+  });
+  imageLightbox.addEventListener('keydown', function (e) {
+    if (e.key !== 'Tab') return;
+    e.preventDefault();
+    imageLightbox.querySelector('.image-lightbox-close').focus();
+  });
+
   /* ============================================================
      HERO CAROUSEL
      ============================================================ */
@@ -2773,7 +2845,12 @@ html{scrollbar-width:thin;scrollbar-color:var(--cyan) var(--bg)}
   });
 
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') { closeProduct(); return; }
+    if (e.key === 'Escape') {
+      if (imageLightbox.classList.contains('is-open')) closeImageLightbox();
+      else closeProduct();
+      return;
+    }
+    if (imageLightbox.classList.contains('is-open')) return;
     if (!gallery) return;
     if (e.key === 'ArrowLeft') { e.preventDefault(); gallery.prev(); }
     else if (e.key === 'ArrowRight') { e.preventDefault(); gallery.next(); }
