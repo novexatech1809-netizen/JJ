@@ -1826,9 +1826,9 @@ html{scrollbar-width:thin;scrollbar-color:var(--cyan) var(--bg)}
     </div>
 
     <div class="modal-content">
-      <div class="modal-meta">
+      <div class="modal-meta" id="pdMeta">
         <span class="modal-cat" id="pdCategory"></span>
-        <span class="modal-meta-sep" aria-hidden="true">·</span>
+        <span class="modal-meta-sep" id="pdMetaSep" aria-hidden="true">·</span>
         <span class="modal-code" id="pdCode"></span>
       </div>
       <h2 class="modal-name" id="pdName"></h2>
@@ -2265,7 +2265,7 @@ html{scrollbar-width:thin;scrollbar-color:var(--cyan) var(--bg)}
 
     {
       id: 'bb-pa-016',
-      name: 'Premium Indian kudan sheesh matha patti ',
+      name: 'Premium Indian Kundan Sheesh Patti',
       itemCode: 'BB-PA-016',
       category: 'matha-patti',
       price: 750,
@@ -2296,7 +2296,24 @@ html{scrollbar-width:thin;scrollbar-color:var(--cyan) var(--bg)}
 
       badge: 'Bestseller',
       available: true
-    }
+    },
+
+     {
+      id: 'bb-pa-017',
+      name: 'Matha Patti ',
+      itemCode: 'BB-PA-017',
+      category: 'matha-patti',
+      price: 750,
+
+      images: [
+        iv('Images/matha_patti/4.png', ''),
+        iv('Images/matha_patti/5.png', ''),
+        iv('Images/matha_patti/6.png', '')
+      ],
+
+      badge: 'Bestseller',
+      available: true
+    },
 
   ];
 
@@ -2427,7 +2444,7 @@ html{scrollbar-width:thin;scrollbar-color:var(--cyan) var(--bg)}
         '<div class="card-body">' +
           '<span class="card-cat">' + esc(CATEGORY_LABELS[p.category]) + '</span>' +
           '<h3 class="card-name">' + esc(p.name) + '</h3>' +
-          '<span class="card-code">' + esc(p.itemCode) + '</span>' +
+          (p.id === 'bb-pa-016' || p.id === 'bb-sa-015' ? '' : '<span class="card-code">' + esc(p.itemCode) + '</span>') +
           '<div class="card-price">' + money(p.price) + '</div>' +
           '<span class="card-view">View details <span aria-hidden="true">→</span></span>' +
         '</div>' +
@@ -2519,8 +2536,12 @@ html{scrollbar-width:thin;scrollbar-color:var(--cyan) var(--bg)}
     var thumbsWrap = $('#pdThumbs');
 
     /* Meta */
-    $('#pdCategory').textContent = CATEGORY_LABELS[p.category];
-    $('#pdCode').textContent = p.itemCode;
+    $('#pdCategory').textContent = '';
+    $('#pdCategory').style.display = 'none';
+    $('#pdCode').textContent = '';
+    $('#pdCode').style.display = 'none';
+    $('#pdMetaSep').style.display = 'none';
+    $('#pdMeta').style.display = 'none';
     $('#pdPrice').innerHTML = '<span class="now">' + money(p.price) + '</span>';
     counterTotal.textContent = total;
 
